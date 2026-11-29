@@ -31,3 +31,20 @@ export async function deleteTemplate(templateId) {
         throw err;
     }
 }
+
+export async function updateTemplate(updatedTemplate) {
+    try {
+        const response = await axios({
+            method: "patch",
+            url: `${API}/workoutTemplates/templates/${updatedTemplate.id}`,
+            data: updatedTemplate,
+            withCredentials: true,
+        });
+
+        return response.data.updatedTemplate;
+    } catch (err) {
+        console.error(err);
+        toast.error(err.response?.data?.message || err.message);
+        throw err;
+    }
+}

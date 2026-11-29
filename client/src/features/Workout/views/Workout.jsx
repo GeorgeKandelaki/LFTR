@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useWorkout } from "../../../shared/context/WorkoutContext";
 import { useNavigate } from "react-router";
 import { styled } from "styled-components";
+import { useRef } from "react";
 
 import { Exercise } from "../../../shared/models/Exercise";
 import Spinner from "../../../shared/components/Spinner";
@@ -12,7 +13,7 @@ import WorkoutExercises from "./WorkoutExercises";
 import toast from "react-hot-toast";
 import useFinishWorkout from "../hooks/useFinishWorkout";
 import useUpdateWorkout from "../hooks/useUpdateWorkout";
-import { useRef } from "react";
+import useUpdateTemplate from "../../Templates/hooks/useUpdateTemplate";
 
 const StyledWorkout = styled.main`
     padding: 0 2.4rem;
@@ -85,11 +86,12 @@ const WorkoutFinalActions = styled.div`
     margin: 2.4rem 0;
 `;
 
-export default function Workout({ updateMode = false }) {
+export default function Workout({ updateMode = false, templateUpdate = false }) {
     const navigate = useNavigate();
     const { workout, dispatch } = useWorkout();
     const { mutate: finishWorkout, isFinishing } = useFinishWorkout();
     const { updateWorkout, isUpdating } = useUpdateWorkout();
+    const { updateTemplate, isUpdatingTemplate } = useUpdateTemplate();
 
     const initialRef = {
         workoutId: workout._id,
@@ -119,6 +121,16 @@ export default function Workout({ updateMode = false }) {
             })),
         };
 
+        if (templateUpdate) {
+            console.log(filteredWorkout._id);
+            updateTemplate(filteredWorkout, {
+                onSuccess: () => navigate("/templates"),
+                onError: (err) => console.log("TEMPLATE UPDATE FAILED", err),
+            });
+
+            return null;
+        }
+
         finishWorkout(filteredWorkout, {
             onSuccess: () => {
                 toast.success("Workout Finished!");
@@ -137,12 +149,12 @@ export default function Workout({ updateMode = false }) {
                 navigate("/history");
             },
             onError: (err) => {
-                console.log("UPDATE FAILED", err);
+                console.log("WORKOUT UPDATE FAILED", err);
             },
         });
     }
 
-    if (isFinishing || isUpdating) return <Spinner />;
+    if (isFinishing || isUpdating || isUpdatingTemplate) return <Spinner />;
 
     return (
         <>

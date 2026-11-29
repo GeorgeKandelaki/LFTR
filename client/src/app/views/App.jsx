@@ -48,6 +48,11 @@ function App() {
 
                                 <Route path="/currentWorkout" element={<Workout />} />
                                 <Route path="/currentWorkout/:workoutId" element={<Workout updateMode={true} />} />
+
+                                <Route
+                                    path="/currentWorkout/templateUpdate/:templateId"
+                                    element={<Workout templateUpdate={true} />}
+                                />
                             </Route>
                         </Routes>
                     </AuthProvider>

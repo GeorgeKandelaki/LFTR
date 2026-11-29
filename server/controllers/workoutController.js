@@ -134,6 +134,7 @@ exports.updateWorkoutObj = catchAsync(async (req, res, next) => {
     // EXERCISE UPDATES
     if (updateObj.updatedExercises.length) {
         for (const exercise of updateObj.updatedExercises) {
+            // req.resource is from validateResourceUser middleware which attaches validated workout doc to the req object
             const ownerVerified = req.resource.exercises.some(
                 (exerciseId) => exerciseId.toString() === exercise.exerciseId,
             );

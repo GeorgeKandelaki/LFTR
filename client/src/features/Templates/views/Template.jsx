@@ -4,6 +4,12 @@ import Options from "../../../shared/components/Options";
 import { useNavigate } from "react-router";
 import useDeleteTemplate from "../hooks/useDeleteTemplate";
 import Spinner from "../../../shared/components/Spinner";
+import { filterObj } from "../../../shared/utils/utils";
+import { useWorkout } from "../../../shared/context/WorkoutContext";
+
+import { Workout as WorkoutClass } from "../../../shared/models/Workout";
+import { Exercise as ExerciseClass } from "../../../shared/models/Exercise";
+import { Set as SetClass } from "../../../shared/models/Set";
 
 const StyledTemplate = styled.div`
     align-self: start;
@@ -84,9 +90,22 @@ const SetReps = styled.span`
 
 function Template({ template }) {
     const navigate = useNavigate();
-    const { mutate, isPending: isPendingDelete } = useDeleteTemplate();
+    const { mutate: deleteTemplate, isPending: isPendingDelete } = useDeleteTemplate();
+    const { dispatch } = useWorkout();
 
-    console.log(template);
+    function performWorkoutAgain(workoutObj, update = false) {
+        const populatedWorkout = new WorkoutClass(workoutObj.name, workoutObj.description);
+        populatedWorkout.exercises = workoutObj.exercises.map((exercise) => {
+            const populatedExercise = new ExerciseClass(exercise.name, [], exercise.type);
+            populatedExercise.sets = exercise.sets.map((set) => new SetClass(set.weight, set.reps));
+
+            return populatedExercise;
+        });
+
+        if (update) return populatedWorkout;
+        dispatch({ type: "workout/performAgain", payload: populatedWorkout });
+    }
+
     return (
         <StyledTemplate>
             {isPendingDelete ? (
@@ -98,12 +117,21 @@ function Template({ template }) {
                             options={[
                                 {
                                     label: "Delete",
-                                    onClick: () => mutate(template._id),
+                                    onClick: () => deleteTemplate(template._id),
                                 },
                                 {
                                     label: "Update",
                                     onClick: () => {
-                                        navigate("/currentWorkout/" + template._id);
+                                        dispatch({
+                                            type: "workout/upload",
+                                            payload: {
+                                                workoutObj: {
+                                                    ...performWorkoutAgain(template, true),
+                                                    id: template._id,
+                                                },
+                                            },
+                                        });
+                                        navigate(`/currentWorkout/templateUpdate/${template._id}`);
                                     },
                                 },
                             ]}
@@ -131,7 +159,14 @@ function Template({ template }) {
                         ))}
                     </Exercises>
 
-                    <Button>Start Workout</Button>
+                    <Button
+                        onClick={() => {
+                            performWorkoutAgain(template);
+                            navigate("/currentWorkout");
+                        }}
+                    >
+                        Start Workout
+                    </Button>
                 </>
             )}
         </StyledTemplate>
