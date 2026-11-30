@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
 import Button from "../../../shared/components/Button";
 import Spinner from "../../../shared/components/Spinner";
-import { useWorkout } from "../../../shared/context/WorkoutContext";
 import styled from "styled-components";
 import useFetchTemplates from "../hooks/useFetchTemplates";
 import Template from "./Template";
+import { useWorkout } from "../../../shared/context/WorkoutContext";
 
 const StyledTemplates = styled.div`
     padding: 3.2rem 4.8rem;
@@ -20,9 +20,7 @@ const NoTemplates = styled.p`
     margin: auto 0;
 `;
 
-const Heading = styled.h1`
-    margin-bottom: 2.4rem;
-`;
+const Heading = styled.h1``;
 
 const TemplatesContainer = styled.div`
     display: grid;
@@ -31,21 +29,33 @@ const TemplatesContainer = styled.div`
     overflow: scroll;
 `;
 
+const TemplatesHeader = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.4rem;
+`;
+
 function Templates() {
     const navigate = useNavigate();
     const { dispatch } = useWorkout();
     const { data: templates, isPending: isPendingTemplates } = useFetchTemplates();
 
-    function startWorkout() {
-        dispatch({ type: "workout/start" });
-        navigate("/currentWorkout");
-    }
-
     if (isPendingTemplates) return <Spinner />;
 
     return (
         <StyledTemplates>
-            <Heading>Workout Templates</Heading>
+            <TemplatesHeader>
+                <Heading>Workout Templates</Heading>
+                <Button
+                    onClick={() => {
+                        navigate("/currentWorkout/templateCreate");
+                        dispatch({ type: "workout/start" });
+                    }}
+                >
+                    Create Template
+                </Button>
+            </TemplatesHeader>
 
             <TemplatesContainer>
                 {templates.length ? (

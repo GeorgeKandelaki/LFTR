@@ -50,6 +50,10 @@ function App() {
                                 <Route path="/currentWorkout/:workoutId" element={<Workout updateMode={true} />} />
 
                                 <Route
+                                    path="/currentWorkout/templateCreate"
+                                    element={<Workout templateMode={true} />}
+                                />
+                                <Route
                                     path="/currentWorkout/templateUpdate/:templateId"
                                     element={<Workout templateUpdate={true} />}
                                 />

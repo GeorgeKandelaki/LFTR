@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import useFinishWorkout from "../hooks/useFinishWorkout";
 import useUpdateWorkout from "../hooks/useUpdateWorkout";
 import useUpdateTemplate from "../../Templates/hooks/useUpdateTemplate";
+import useCreateTemplate from "../../Templates/hooks/useCreateTemplate";
 
 const StyledWorkout = styled.main`
     padding: 0 2.4rem;
@@ -86,12 +87,13 @@ const WorkoutFinalActions = styled.div`
     margin: 2.4rem 0;
 `;
 
-export default function Workout({ updateMode = false, templateUpdate = false }) {
+export default function Workout({ updateMode = false, templateUpdate = false, templateMode = false }) {
     const navigate = useNavigate();
     const { workout, dispatch } = useWorkout();
     const { mutate: finishWorkout, isFinishing } = useFinishWorkout();
     const { updateWorkout, isUpdating } = useUpdateWorkout();
     const { updateTemplate, isUpdatingTemplate } = useUpdateTemplate();
+    const { createTemplate, isCreatingTemplate } = useCreateTemplate();
 
     const initialRef = {
         workoutId: workout._id,
@@ -106,7 +108,7 @@ export default function Workout({ updateMode = false, templateUpdate = false }) 
 
     useEffect(
         function () {
-            if (workout && !updateMode && workout?.workoutStarted === false) navigate("/workouts");
+            if (workout && !updateMode && workout?.workoutStarted === false) navigate("/history");
         },
         [navigate, workout, updateMode],
     );
@@ -122,10 +124,23 @@ export default function Workout({ updateMode = false, templateUpdate = false }) 
         };
 
         if (templateUpdate) {
-            console.log(filteredWorkout._id);
             updateTemplate(filteredWorkout, {
                 onSuccess: () => navigate("/templates"),
                 onError: (err) => console.log("TEMPLATE UPDATE FAILED", err),
+            });
+
+            return null;
+        }
+
+        if (templateMode) {
+            createTemplate(filteredWorkout, {
+                onSuccess: () => {
+                    toast.success("Template Created!");
+                    dispatch({ type: "workout/finish" });
+                },
+                onError: (err) => {
+                    console.log("TEMPLATE COULDN'T BE CREATED", err);
+                },
             });
 
             return null;
@@ -137,7 +152,7 @@ export default function Workout({ updateMode = false, templateUpdate = false }) 
                 dispatch({ type: "workout/finish" });
             },
             onError: (err) => {
-                console.log("CALL ERROR FIRED", err);
+                console.log("WORKOUT COULDN'T BE FINISHED", err);
             },
         });
     }
@@ -154,7 +169,7 @@ export default function Workout({ updateMode = false, templateUpdate = false }) 
         });
     }
 
-    if (isFinishing || isUpdating || isUpdatingTemplate) return <Spinner />;
+    if (isFinishing || isUpdating || isUpdatingTemplate || isCreatingTemplate) return <Spinner />;
 
     return (
         <>

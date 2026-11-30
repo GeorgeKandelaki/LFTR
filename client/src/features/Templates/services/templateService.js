@@ -48,3 +48,20 @@ export async function updateTemplate(updatedTemplate) {
         throw err;
     }
 }
+
+export async function createTemplate(template) {
+    try {
+        const response = await axios({
+            method: "post",
+            url: `${API}/workoutTemplates/templates/create`,
+            data: template,
+            withCredentials: true,
+        });
+
+        return response.data.template;
+    } catch (err) {
+        console.error(err);
+        toast.error(err.response?.data?.message || err.message);
+        throw err;
+    }
+}
