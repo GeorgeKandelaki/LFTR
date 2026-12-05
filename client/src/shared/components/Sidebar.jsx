@@ -3,20 +3,24 @@ import Button from "./Button";
 import useCheckAuthentication from "../hooks/useCheckAuthentication";
 
 import { FaHistory, FaUser } from "react-icons/fa";
-import { PiDotsThreeOutlineVertical } from "react-icons/pi";
+import { IoMdArrowDropleft } from "react-icons/io";
 import { FaBolt } from "react-icons/fa6";
 import { MdDashboard } from "react-icons/md";
 import { CgGym } from "react-icons/cg";
 import { Link, useLocation, useNavigate } from "react-router";
-import { useState } from "react";
 import { useWorkout } from "../context/WorkoutContext";
 
 const StyledSidebar = styled.div`
     position: relative;
     height: 100%;
     width: 100%;
+    transition: transform 0.3s;
 
     max-width: 35rem;
+
+    &.closed {
+        transform: translateX(-120%);
+    }
 `;
 
 const SidebarContainer = styled.div`
@@ -27,11 +31,6 @@ const SidebarContainer = styled.div`
     height: 100%;
     background-color: #111621;
     border-right: 1px solid var(--color-border-strong);
-    transition: all 0.3s;
-
-    &.closed {
-        transform: translateX(-120%);
-    }
 `;
 
 const Icon = styled.div`
@@ -122,14 +121,15 @@ const AvatarUserMembership = styled.p`
 
 const OpenButton = styled.button`
     position: absolute;
-    top: 4rem;
+    top: 3.8rem;
+    z-index: 10;
 
     transform: translateY(-50%);
     background-color: transparent;
     border: none;
     transition: all 0.3s;
 
-    ${({ $isOpen = true }) => ($isOpen ? "transform: translateX(1300%);" : "transform: translateX(30%);")}
+    ${({ $isOpen = true }) => ($isOpen ? "transform: translateX(30rem);" : "transform: translateX(30%);")}
 `;
 
 const sidebarNav = [
@@ -139,69 +139,77 @@ const sidebarNav = [
     { route: "/profile", label: "Profile", icon: FaUser },
 ];
 
-function Sidebar() {
+function Sidebar({ onToggle, isOpen }) {
     const { dispatch } = useWorkout();
     const { user } = useCheckAuthentication();
     const { pathname } = useLocation();
-    const [isOpen, setIsOpen] = useState(true);
-
     const navigate = useNavigate();
 
     return (
-        <StyledSidebar>
-            <OpenButton onClick={() => setIsOpen((prev) => !prev)} $isOpen={isOpen}>
-                <PiDotsThreeOutlineVertical color="var(--color-accent-600)" size="2.4rem" />
+        <>
+            <OpenButton onClick={() => onToggle((prev) => !prev)} $isOpen={isOpen}>
+                <IoMdArrowDropleft
+                    color="var(--color-accent-600)"
+                    size="2.4rem"
+                    style={isOpen ? "" : { transform: "rotate(180deg)" }}
+                />
             </OpenButton>
-            <SidebarContainer className={isOpen ? "" : "closed"}>
-                <SidebarHeader>
-                    <Icon>
-                        <FaBolt color="#fff" size="2.5rem" />
-                    </Icon>
-                    <div>
-                        <Name>LFTR</Name>
-                        <p style={{ color: "var(--color-text-secondary)", fontSize: "1.4rem", fontWeight: "600" }}>
-                            Stay Consistent
-                        </p>
-                    </div>
-                </SidebarHeader>
-                <SidebarNav>
-                    <ul>
-                        {sidebarNav.map((item) => (
-                            <li
-                                key={item.label}
-                                style={{ backgroundColor: pathname === item.route ? "#172748" : "initial" }}
-                            >
-                                <Link to={item.route}>
-                                    {<item.icon size="3rem" />}
-                                    <span>{item.label}</span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </SidebarNav>
-                <SidebarFooter>
-                    <Button
-                        size="medium"
-                        style={{ width: "100%" }}
-                        onClick={() => {
-                            dispatch({ type: "workout/start" });
-                            navigate("/currentWorkout");
-                        }}
-                    >
-                        + New Workout
-                    </Button>
-                    <Avatar>
-                        <AvatarImg>
-                            <img src={`http://localhost:5000/static/avatars/${user.avatar}`} alt="User's profile img" />
-                        </AvatarImg>
+
+            <StyledSidebar className={isOpen ? "" : "closed"}>
+                <SidebarContainer>
+                    <SidebarHeader>
+                        <Icon>
+                            <FaBolt color="#fff" size="2.5rem" />
+                        </Icon>
                         <div>
-                            <AvatarUser>{user.name}</AvatarUser>
-                            <AvatarUserMembership>Free Member</AvatarUserMembership>
+                            <Name>LFTR</Name>
+                            <p style={{ color: "var(--color-text-secondary)", fontSize: "1.4rem", fontWeight: "600" }}>
+                                Stay Consistent
+                            </p>
                         </div>
-                    </Avatar>
-                </SidebarFooter>
-            </SidebarContainer>
-        </StyledSidebar>
+                    </SidebarHeader>
+                    <SidebarNav>
+                        <ul>
+                            {sidebarNav.map((item) => (
+                                <li
+                                    key={item.label}
+                                    style={{ backgroundColor: pathname === item.route ? "#172748" : "initial" }}
+                                >
+                                    <Link to={item.route}>
+                                        {<item.icon size="3rem" />}
+                                        <span>{item.label}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </SidebarNav>
+                    <SidebarFooter>
+                        <Button
+                            size="medium"
+                            style={{ width: "100%" }}
+                            onClick={() => {
+                                dispatch({ type: "workout/start" });
+                                navigate("/currentWorkout");
+                            }}
+                        >
+                            + New Workout
+                        </Button>
+                        <Avatar>
+                            <AvatarImg>
+                                <img
+                                    src={`http://localhost:5000/static/avatars/${user.avatar}`}
+                                    alt="User's profile img"
+                                />
+                            </AvatarImg>
+                            <div>
+                                <AvatarUser>{user.name}</AvatarUser>
+                                <AvatarUserMembership>Free Member</AvatarUserMembership>
+                            </div>
+                        </Avatar>
+                    </SidebarFooter>
+                </SidebarContainer>
+            </StyledSidebar>
+        </>
     );
 }
 

@@ -25,7 +25,6 @@ function Dashboard() {
 
     if (isPendingBestSets || isPendingWorkoutStatsWeekly || isPendingWorkoutStatsMonthly) return <Spinner />;
 
-    console.log(bestSets, workoutStatsWeekly, workoutStatsMonthly);
     return (
         <StyledDashboard>
             <BestSetsStat sets={bestSets} />
