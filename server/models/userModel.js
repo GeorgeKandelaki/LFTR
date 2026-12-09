@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["user", "premium_user", "admin", "owner"],
             default: "user",
+            select: false,
         },
         avatar: String,
     },

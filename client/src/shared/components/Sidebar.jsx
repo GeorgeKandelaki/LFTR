@@ -1,6 +1,5 @@
 import styled from "styled-components";
 import Button from "./Button";
-import useCheckAuthentication from "../hooks/useCheckAuthentication";
 
 import { FaHistory, FaUser } from "react-icons/fa";
 import { IoMdArrowDropleft } from "react-icons/io";
@@ -9,6 +8,7 @@ import { MdDashboard } from "react-icons/md";
 import { CgGym } from "react-icons/cg";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useWorkout } from "../context/WorkoutContext";
+import useFetchUser from "../../features/Profile/hooks/useFetchUser";
 
 const StyledSidebar = styled.div`
     position: relative;
@@ -141,7 +141,7 @@ const sidebarNav = [
 
 function Sidebar({ onToggle, isOpen }) {
     const { dispatch } = useWorkout();
-    const { user } = useCheckAuthentication();
+    const { user } = useFetchUser();
     const { pathname } = useLocation();
     const navigate = useNavigate();
 

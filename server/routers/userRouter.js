@@ -10,8 +10,8 @@ router.use(authController.protect);
 router.get("/me", userController.getUser);
 router.patch(
     "/me/updateUser",
-    filterBody(["name", "email", "avatar"]),
     userController.upload.single("avatar"),
+    filterBody(["name", "email"]),
     userController.updateUser,
 );
 router.patch(

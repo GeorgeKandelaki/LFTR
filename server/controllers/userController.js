@@ -11,11 +11,19 @@ const storage = multer.diskStorage({
     },
     filename: function (req, file, cb) {
         const uniqueSuffix = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-        cb(null, "avatar" + "_" + file.originalname.toLowerCase().trim().replaceAll(" ", "_") + "-" + uniqueSuffix);
+        const filename = "avatar" + "-" + uniqueSuffix + file.originalname.toLowerCase().trim().replaceAll(" ", "_");
+        cb(null, filename);
     },
 });
 
-exports.upload = multer({ storage: storage, fileFilter: function (req, file, cb) {} });
+exports.upload = multer({
+    storage: storage,
+    fileFilter: function (req, file, cb) {
+        if (file.mimetype.startsWith("image/")) return cb(null, true);
+
+        return cb(null);
+    },
+});
 
 exports.getUser = catchAsync(async (req, res, next) => {
     const user = await User.findById(req.user.id);
@@ -25,6 +33,16 @@ exports.getUser = catchAsync(async (req, res, next) => {
     return res.status(200).json({ status: "success", data: { user } });
 });
 
-exports.updateUser = catchAsync(async (req, res, next) => {});
+exports.updateUser = catchAsync(async (req, res, next) => {
+    const body = { ...req.body };
+    if (req.file) body.avatar = req.file.filename;
+
+    const updatedUser = await User.findByIdAndUpdate(req.user._id, body, { new: true, runValidators: true });
+
+    return res.status(200).json({
+        status: "success",
+        updatedUser,
+    });
+});
 
 exports.updatePassword = catchAsync(async (req, res, next) => {});

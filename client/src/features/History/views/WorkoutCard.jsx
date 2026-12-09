@@ -17,7 +17,7 @@ const StyledWorkoutCard = styled.div`
 
     display: flex;
     flex-direction: column;
-    background-color: #111621;
+    background-color: var(--color-neutral-1000);
     border: 1px solid var(--color-border-strong);
     border-radius: 1rem;
     padding: 2.4rem 3.2rem;

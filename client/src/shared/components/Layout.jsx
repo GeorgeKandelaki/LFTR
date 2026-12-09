@@ -12,7 +12,10 @@ const StyledLayout = styled.div`
 `;
 
 const LayoutContent = styled.div`
+    width: 100%;
+    overflow: scroll;
     transition: transform 0.3s;
+
     ${({ $isOpen = false }) => (!$isOpen ? "transform: translateX(-23%)" : "")};
 `;
 

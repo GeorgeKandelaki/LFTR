@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { useAuth } from "../../../shared/context/AuthContext";
 import Button from "../../../shared/components/Button";
+import Input from "../../../shared/components/Input";
 import styled from "styled-components";
+import useFetchUser from "../hooks/useFetchUser";
+import Spinner from "../../../shared/components/Spinner";
+import { APIStatic } from "../../../shared/utils/constants";
+import useUpdateProfile from "../hooks/useUpdateProfile";
+import useUpdatePassword from "../hooks/useUpdatePassword";
 
 const StyledProfile = styled.div`
     display: flex;
@@ -10,7 +15,8 @@ const StyledProfile = styled.div`
 `;
 
 const ProfileSection = styled.div`
-    max-width: 65rem;
+    background-color: var(--color-neutral-800);
+    max-width: 90rem;
     width: 100%;
     border: 1px solid var(--color-border-strong);
     border-radius: 1rem;
@@ -47,9 +53,10 @@ const FormField = styled.div`
     flex-direction: column;
     gap: 0.5rem;
 
-    & label,
-    input {
-        color: var(--color-border-subtle);
+    & label {
+        color: #fff;
+        font-size: 1.6rem;
+        font-weight: 500;
     }
 `;
 
@@ -71,23 +78,52 @@ const AccountActions = styled.div`
     margin-top: 3rem;
 `;
 
-function Profile() {
-    const { user } = useAuth();
-    const [image, setImage] = useState();
-    const [name, setName] = useState();
-    const [currentPassword, setCurrentPassword] = useState();
-    const [newPassword, setNewPassword] = useState();
-    const [newPasswordConfirm, setNewPasswordConfirm] = useState();
+const ProfileHeading = styled.h1``;
 
-    console.log(user);
+function Profile() {
+    const { user, isPending: isPendingUser } = useFetchUser();
+    const { mutate: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
+    const { mutate: updatePassword, isPending: isUpdatingPassword } = useUpdatePassword();
+
+    const [image, setImage] = useState(null);
+    const [email, setEmail] = useState("");
+    const [name, setName] = useState("");
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+
+    if (isPendingUser || isUpdatingPassword || isUpdatingProfile) return <Spinner />;
+
+    function onUpdateProfile(e) {
+        e.preventDefault();
+        console.log("-----PROFILE UPDATE-----");
+
+        const formData = new FormData();
+
+        if (image) formData.append("avatar", image);
+        if (name) formData.append("name", name);
+        if (email) formData.append("email", email);
+
+        updateProfile(formData);
+        setEmail("");
+        setName("");
+        setImage(null);
+    }
+
+    function onUpdatePassword(e) {
+        e.preventDefault();
+        console.log("-----PASSWORD UPDATE-----");
+    }
+
     return (
         <StyledProfile>
-            <Button variation="secondary">Go Back</Button>
-
             <ProfileSection>
-                <FormImageName>
+                <ProfileHeading style={{ marginBottom: "2rem" }}>Update Your Profile</ProfileHeading>
+
+                <FormImageName onSubmit={onUpdateProfile}>
+                    <ProfileHeading as="h3">Update your avatar and email</ProfileHeading>
                     <FormImage>
-                        {/* <img src={user.avatar} alt="Users profile" /> */}
+                        <img src={`${APIStatic}/${user.avatar}`} alt="Users profile" />
                         <FormField>
                             <label>Choose an Image</label>
                             <input type="file" onChange={(e) => setImage(e.target.files[0])} name="image" />
@@ -95,27 +131,41 @@ function Profile() {
                     </FormImage>
 
                     <FormField>
+                        <label>Email</label>
+                        <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" />
+                    </FormField>
+
+                    <FormField>
                         <label>Name</label>
-                        <input value={name} setValue={setName} />
+                        <Input value={name} onChange={(e) => setName(e.target.value)} />
                     </FormField>
 
                     <Button>Confirm Update</Button>
                 </FormImageName>
 
-                <FormPassword>
+                <FormPassword onSubmit={onUpdatePassword}>
+                    <ProfileHeading as="h3">Update your password</ProfileHeading>
                     <FormField>
                         <label>Your Current Password</label>
-                        <input value={currentPassword} setValue={setCurrentPassword} type="password" />
+                        <Input
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            type="password"
+                        />
                     </FormField>
 
                     <FormField>
                         <label>New Password</label>
-                        <input value={newPassword} setValue={setNewPassword} type="password" />
+                        <Input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} type="password" />
                     </FormField>
 
                     <FormField>
                         <label>Confirm New Password</label>
-                        <input value={newPasswordConfirm} setValue={setNewPasswordConfirm} type="password" />
+                        <Input
+                            value={newPasswordConfirm}
+                            onChange={(e) => setNewPasswordConfirm(e.target.value)}
+                            type="password"
+                        />
                     </FormField>
 
                     <Button>Confirm Update</Button>

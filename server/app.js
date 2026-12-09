@@ -39,7 +39,7 @@ app.use("/static", express.static(path.join(__dirname, "public")));
 
 // Parse req.body into JSON
 app.use(bodyParser.json({ limit: "10kb" }));
-// app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 
 // Protection Against XSS
 app.use(xss());

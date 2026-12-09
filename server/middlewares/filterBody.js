@@ -1,3 +1,5 @@
+const AppError = require("../utils/appError");
+
 function filterBody(fieldsToLeave) {
     return function (req, res, next) {
         for (const [key, value] of Object.entries(req.body)) {

@@ -4,16 +4,14 @@ import { checkAuthentication } from "../services/checkAuthentication";
 export default function useCheckAuthentication() {
     const { data, isPending, error } = useQuery({
         queryFn: checkAuthentication,
-        queryKey: ["user"],
+        queryKey: ["authorized"],
         staleTime: 1000 * 60 * 5,
         gcTime: 1000 * 60 * 5,
     });
 
     // useEffect(
     //     function () {
-    //         if (data?.user) {
-    //             setUser(data.user);
-    //         }
+    //         if (data?.user) setUser(data.user);
     //     },
     //     [data?.user, setUser],
     // );
