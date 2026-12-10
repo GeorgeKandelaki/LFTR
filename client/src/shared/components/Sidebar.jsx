@@ -141,9 +141,11 @@ const sidebarNav = [
 
 function Sidebar({ onToggle, isOpen }) {
     const { dispatch } = useWorkout();
-    const { user } = useFetchUser();
+    const { user, isPending } = useFetchUser();
     const { pathname } = useLocation();
     const navigate = useNavigate();
+
+    if (isPending) return;
 
     return (
         <>
@@ -213,7 +215,8 @@ function Sidebar({ onToggle, isOpen }) {
     );
 }
 
-// Would have been a better approach. TODO: In the future refactor/migrate to this type of solution.
+// TODO: In the future refactor/migrate to this type of solution.
+// Would have been a better approach.
 // Sidebar.OpenButton = OpenButton;
 // Sidebar.SidebarContainer = SidebarContainer;
 

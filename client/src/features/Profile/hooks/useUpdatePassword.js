@@ -9,10 +9,10 @@ export default function useUpdatePassword() {
         mutationFn: updatePassword,
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ["user"] });
-            toast.success("User successfully modified.");
+            toast.success("Password successfully modified.");
         },
         onError: (err) => {
-            toast.error("Can't update. Try again later.");
+            // toast.error(err.message);
         },
     });
 

@@ -45,4 +45,18 @@ exports.updateUser = catchAsync(async (req, res, next) => {
     });
 });
 
-exports.updatePassword = catchAsync(async (req, res, next) => {});
+exports.updatePassword = catchAsync(async (req, res, next) => {
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!(await user.comparePasswords(req.body.currentPassword, user.password)))
+        return next(new AppError("Incorrect Password", 401));
+
+    if (req.body.newPassword !== req.body.confirmPassword) return next(new AppError("Paswords don't match", 400));
+
+    user.password = req.body.newPassword;
+    await user.save();
+
+    return res.status(200).json({
+        status: "success",
+    });
+});

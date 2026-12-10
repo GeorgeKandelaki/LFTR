@@ -96,7 +96,6 @@ function Profile() {
 
     function onUpdateProfile(e) {
         e.preventDefault();
-        console.log("-----PROFILE UPDATE-----");
 
         const formData = new FormData();
 
@@ -112,13 +111,19 @@ function Profile() {
 
     function onUpdatePassword(e) {
         e.preventDefault();
-        console.log("-----PASSWORD UPDATE-----");
+
+        if (currentPassword && newPassword && newPasswordConfirm)
+            updatePassword({ cur: currentPassword, pass: newPassword, confirm: newPasswordConfirm });
+
+        setCurrentPassword("");
+        setNewPassword("");
+        setNewPasswordConfirm("");
     }
 
     return (
         <StyledProfile>
             <ProfileSection>
-                <ProfileHeading style={{ marginBottom: "2rem" }}>Update Your Profile</ProfileHeading>
+                <ProfileHeading style={{ marginBottom: "2rem" }}>Update comparePasswordsYour Profile</ProfileHeading>
 
                 <FormImageName onSubmit={onUpdateProfile}>
                     <ProfileHeading as="h3">Update your avatar and email</ProfileHeading>

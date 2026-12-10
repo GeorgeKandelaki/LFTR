@@ -12,8 +12,7 @@ export default function useUpdateProfile() {
             toast.success("User successfully modified.");
         },
         onError: (err) => {
-            console.log(err);
-            toast.error("Can't update. Try again later.");
+            // toast.error("Can't update. Try again later.");
         },
     });
 
