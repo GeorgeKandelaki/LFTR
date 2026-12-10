@@ -8,6 +8,7 @@ import useFetchWorkoutStatsMonthly from "../hooks/useFetchWorkoutStatsMonthly";
 import WorkoutStats from "./WorkoutStats";
 
 const StyledDashboard = styled.div`
+    padding: 2.4rem 4.8rem;
     display: flex;
     gap: 4.8rem;
     flex-wrap: wrap;
